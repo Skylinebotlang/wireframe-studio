@@ -11,14 +11,15 @@
 //                   that don't match; the AI merges them into one.
 //                   "Everybody has the context, not just the AI." (Hero)
 //   2. The problem  three setups, no shared picture (ProblemChapter)
-//   3. How it works five steps on a live canvas (HowChapter)
+//   3. How it works sticky four-layer story: board, notes, AI, screens (HowChapter)
 //   3b. Live together  named cursors + the activity feed (LiveChapter)
 //   4. Try it       the clickable demo + bring your own AI (TryChapter)
 //   5. Join         Start the chat + footer (FinalChapter)
 //
-// Behind it all: one 3D canvas world the camera flies through as you
-// scroll (World + world3d): dive into the visor, frames merge, the board,
-// floating activity cards, orbiting AI choices, everything into the logo.
+// Behind it all: the skyline background (World): a calm loop at the top, then a
+// 10-second camera flight through the city that your scroll plays forward and back,
+// ending at the AI's orange beacon. A thin orange AI line (AiThread) draws down the
+// left gutter, lighting a node at each chapter.
 // After the hero, the character shrinks into the top bar as the AI status.
 // Colors: wine = people, ORANGE = the AI only.
 // The old landing page files (Splash, HeroIntro, Chapters, ...) are no longer
@@ -35,6 +36,7 @@ import { CharacterDock } from "@/components/landing/CharacterDock";
 import { LaunchLoader } from "@/components/landing/LaunchLoader";
 import { Splash } from "@/components/landing/Splash";
 import { World } from "@/components/landing/World";
+import { AiThread } from "@/components/landing/AiThread";
 import { ChapterPills, LaunchScroll } from "@/components/landing/LaunchScroll";
 import "@/components/landing/launch.css";
 
@@ -44,10 +46,11 @@ export default function LandingPage() {
       <a href="#main" className="ls-skip">
         Skip to content
       </a>
-      {/* One 3D canvas world behind everything; scrolling flies through it. */}
+      {/* The skyline behind everything: a calm loop at the top, then scrolling flies through it. */}
       <World />
       <LaunchNav />
       <main id="main" className="dots">
+        <AiThread />
         <Hero />
         <ProblemChapter />
         <HowChapter />

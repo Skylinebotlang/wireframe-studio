@@ -776,188 +776,187 @@ html.ls-lock {
   text-align: right;
 }
 
-/* How it works */
-.ls-how {
+/* How it works: a sticky four-layer story (components/landing/HowChapter.tsx). */
+.ls-stack {
   padding: 0;
 }
-.ls-how-pin {
-  min-height: 100svh;
+.ls-stack-track {
+  position: relative;
+}
+.ls-stack-sticky {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  gap: clamp(28px, 4vw, 64px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(28px, 4vw, 72px);
   align-items: center;
   padding: 96px var(--gutter) 80px;
 }
-.ls-steps {
+/* Desktop with motion: one screen of scrolling per stage; the inner part sticks, then releases at the end. */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .ls-stack-track {
+    height: 400svh;
+  }
+  .ls-stack-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-block: 72px 48px;
+  }
+}
+.ls-stack-steps {
+  position: relative;
+  margin-top: 32px;
+  padding-left: 52px;
+}
+.ls-stack-rail {
+  position: absolute;
+  left: 13px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--hair);
+  overflow: hidden;
+}
+.ls-stack-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--wine);
+  transform-origin: top;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ls-stack-list {
   list-style: none;
-  margin: 32px 0 0;
+  margin: 0;
   padding: 0;
 }
-.ls-step {
-  display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 4px;
-  padding: 14px 0;
-  border-top: 1px solid var(--hair);
-  opacity: 0.5;
-  transition: opacity 0.3s ease;
+.ls-stack-stage {
+  position: relative;
+  padding: 14px 0 18px;
+  opacity: 0.6;
+  transition: opacity 0.35s ease;
 }
-.ls-step.is-done {
-  opacity: 0.75;
-}
-.ls-step.is-active {
+.ls-stack-stage.is-active {
   opacity: 1;
 }
-.ls-step-n {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  border: 1px solid var(--hair2);
-}
-.ls-step.is-active .ls-step-n {
-  background: var(--wine);
-  border-color: var(--wine);
-}
-.ls-step-t {
-  display: block;
-  font-family: var(--f-display);
-  font-weight: 600;
-  font-size: 20px;
-  letter-spacing: -0.02em;
-  line-height: 26px;
-}
-.ls-step-d {
-  display: block;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--dim);
-  margin-top: 4px;
-}
-.ls-room {
-  position: relative;
-  border: 1px solid var(--hair2);
-  border-radius: 14px;
-  overflow: hidden;
-  height: min(68vh, 580px);
-}
-.ls-room-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 16px;
-  background: var(--n1);
-  border-bottom: 1px solid var(--hair);
-}
-.ls-room-name {
-  font-size: 12.5px;
-  color: var(--ink);
-}
-.ls-avatars {
-  display: flex;
-}
-.ls-avatar {
+.ls-stack-n {
+  position: absolute;
+  left: -52px;
+  top: 14px;
   width: 28px;
   height: 28px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--wine);
-  color: var(--ink);
-  border: 2px solid var(--n1);
-  font-size: 12px;
-  margin-left: -6px;
-}
-.ls-room-board {
-  position: relative;
-  height: calc(100% - 53px);
-}
-.ls-notes {
-  position: absolute;
-  left: 4%;
-  top: 9%;
-  width: 28%;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.ls-note {
-  background: var(--n2);
+  font-size: 11px;
+  color: var(--dim);
+  background: var(--n0);
   border: 1px solid var(--hair2);
-  border-radius: 6px;
-  overflow: hidden;
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
 }
-.ls-note-who {
-  display: block;
-  background: var(--wine);
+.ls-stack-stage.is-active .ls-stack-n {
   color: var(--ink);
-  font-size: 11.5px;
-  padding: 4px 8px;
+  background: var(--wine);
+  border-color: var(--wine);
 }
-.ls-note-text {
-  display: block;
-  padding: 8px 10px 10px;
-  font-size: 14px;
-  line-height: 1.35;
-}
-.ls-room-frame {
-  position: absolute;
-  left: 38%;
-  top: 12%;
-  width: 29%;
-  aspect-ratio: 4 / 5;
-  background: var(--n1);
-  border: 1px solid var(--hair2);
-  border-radius: 10px;
-}
-.ls-feed {
-  position: absolute;
-  right: 3%;
-  top: 9%;
-  width: 26%;
-  list-style: none;
+.ls-stack-t {
   margin: 0;
-  padding: 10px 12px;
-  background: var(--n1);
-  border: 1px solid var(--hair2);
-  border-radius: 10px;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(19px, 1.6vw, 24px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
-.ls-feed-head {
-  font-size: 12px;
-  color: var(--dim);
-  padding-bottom: 6px;
-}
-.ls-feed-row {
-  font-size: 13px;
-  line-height: 1.4;
-  padding: 7px 0;
-  border-top: 1px solid var(--hair);
+.ls-stack-d {
+  margin: 6px 0 0;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--dim);
 }
-.ls-feed-who {
-  color: var(--ink);
-  font-size: 12px;
+.ls-stack-art {
+  min-width: 0;
 }
-.ls-feed-who.is-ai {
-  color: var(--ai);
+.ls-stack-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - 160px);
+  overflow: visible;
 }
-.ls-room-c1 {
-  left: 16%;
-  top: 66%;
+.ls-stack-layer {
+  will-change: transform, opacity;
 }
-.ls-room-c2 {
-  left: 30%;
-  top: 84%;
+.ls-stack-side {
+  fill: var(--n0);
+  stroke: var(--hair2);
+  stroke-width: 1;
 }
-.ls-room-c3 {
-  left: 78%;
-  top: 72%;
+.ls-stack-side--r {
+  fill: color-mix(in srgb, var(--n0) 70%, var(--n1));
 }
-.ls-room-c4 {
-  left: 58%;
-  top: 56%;
+.ls-stack-plate {
+  fill: var(--n1);
+  stroke: var(--hair2);
+  stroke-width: 1.5;
+}
+.ls-stack-plate--glass {
+  fill: color-mix(in srgb, var(--n2) 80%, transparent);
+}
+.ls-stack-plate--ai {
+  fill: color-mix(in srgb, var(--ai) 8%, var(--n0));
+  stroke: var(--ai);
+  stroke-dasharray: 6 6;
+}
+.ls-stack-dot {
+  fill: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.ls-stack-note {
+  fill: var(--wine);
+  stroke: color-mix(in srgb, var(--ink) 25%, var(--wine));
+  stroke-width: 1;
+}
+.ls-stack-line {
+  fill: color-mix(in srgb, var(--ink) 55%, var(--wine));
+}
+.ls-stack-thread {
+  stroke: var(--ai);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+.ls-stack-core {
+  fill: var(--ai);
+}
+.ls-stack-phone {
+  fill: var(--n2);
+  stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+  stroke-width: 1.5;
+}
+.ls-stack-box {
+  fill: var(--wire);
+  stroke: var(--hair2);
+  stroke-width: 1;
+}
+.ls-stack-btn {
+  fill: var(--wine);
+}
+/* Phones and tablets: one column, a compact picture under the stages, nothing sticky. */
+@media (max-width: 899px) {
+  .ls-stack-sticky {
+    grid-template-columns: 1fr;
+  }
+  .ls-stack-art {
+    max-width: 420px;
+  }
+  .ls-stack-svg {
+    max-height: 320px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-stack-fill,
+  .ls-stack-stage,
+  .ls-stack-n {
+    transition: none;
+  }
 }
 .ls-how-cta {
   display: flex;
@@ -1307,42 +1306,6 @@ html.ls-ready .ls-pills {
     text-align: left;
     margin-left: 0;
   }
-  .ls-how-pin {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    padding-top: 96px;
-  }
-  .ls-room {
-    height: auto;
-  }
-  .ls-room-board {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 20px 16px;
-  }
-  .ls-notes,
-  .ls-room-frame,
-  .ls-feed {
-    position: relative;
-    inset: auto;
-    width: 100%;
-  }
-  .ls-notes {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-  .ls-note {
-    flex: 1 1 140px;
-  }
-  .ls-room-frame {
-    width: min(70%, 260px);
-    margin: 20px auto 0;
-  }
-  .ls-room .ls-cur {
-    display: none;
-  }
   .ls-byo {
     grid-template-columns: 1fr;
   }
@@ -1391,7 +1354,6 @@ html.ls-ready .ls-pills {
 @media (prefers-reduced-motion: reduce) {
   .ls-btn,
   .ls-opt,
-  .ls-step,
   .ls-pills {
     transition: none;
   }
@@ -1439,36 +1401,39 @@ html.ls-ready .ls-pills {
   .ls-live-canvas { height: 260px; }
 }
 
-/* ── The 3D canvas world behind the page (components/landing/World.tsx) ───────── */
+/* ── The skyline background behind the page (components/landing/World.tsx) ───────── */
 .ls-world {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  background: var(--n0);
   opacity: 0;
   transition: opacity 1s ease;
 }
+.ls-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ls-bg--loop, .ls-bg--flight { transition: opacity 0.4s ease; }
+.ls-bg--flight { opacity: 0; }
+.ls-world.is-flying .ls-bg--flight { opacity: 1; }
+.ls-world.is-flying .ls-bg--loop { opacity: 0; }
+.ls-world.is-still video { display: none; }
+/* The AI's signal line (AiThread): behind the content, in the left gutter. */
+.ls-thread { position: absolute; top: 0; left: 0; width: 100%; z-index: -1; pointer-events: none; overflow: visible; }
+.ls-thread path { fill: none; stroke: var(--ai); stroke-width: 1.5; stroke-linecap: round; opacity: 0.7; }
+.ls-thread circle { fill: var(--n0); stroke: var(--hair2); stroke-width: 1.5; transition: fill 0.3s ease, stroke 0.3s ease; }
+.ls-thread circle.on { fill: var(--ai); stroke: var(--ai); }
+@media (prefers-reduced-motion: reduce) { .ls-thread circle { transition: none; } }
 .ls-has-world .ls-world { opacity: 1; }
 .ls main, .ls .ls-footer { position: relative; z-index: 1; }
-/* The world draws the dotted canvas itself now. */
+/* The skyline replaces the dotted canvas. */
 .ls-has-world .ls main.dots,
 .ls-has-world .ls .ls-final.dots { background: transparent; }
-/* These scenes are told by the world in 3D instead. */
-.ls-has-world .ls-setups,
-.ls-has-world .ls-live-grid { visibility: hidden; }
-/* Give the 3D scenes room and keep text readable over them. */
-.ls-has-world .ls-problem,
-.ls-has-world .ls-live { min-height: 100vh; }
-/* Keep text readable over the 3D: a soft navy halo behind every heading and paragraph. */
+/* Keep text readable over the skyline. */
 .ls-has-world .ls-chapter-text,
 .ls-has-world .ls-h1,
 .ls-has-world .ls-h2,
 .ls-has-world .ls-h3,
 .ls-has-world .ls-body { text-shadow: 0 2px 24px var(--n0), 0 0 2px var(--n0); }
-/* Try it: the closed demo poster lets the orbiting AI choices show through. */
-.ls-has-world .ls-demo { background: transparent; }
-.ls-has-world .ls-demo-poster { background: transparent; }
-.ls-has-world .ls-demo-poster-frame { visibility: hidden; }
 
 /* Phones: the hero's orange "Agent" tag sits LEFT of its cursor so it never
    runs off the right edge. */

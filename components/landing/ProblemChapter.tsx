@@ -64,12 +64,9 @@ export function ProblemChapter() {
     <section ref={root} id="problem" className="ls-chapter ls-problem" aria-labelledby="ls-problem-title">
       <div className="ls-chapter-text">
         <h2 id="ls-problem-title" className="ls-h2">
-          Three people. Three AIs. Three different checkouts.
+          Three people. Three AIs. Three checkouts.
         </h2>
-        <p className="ls-body">
-          Everyone works in their own setup, prompting their own AI. Nobody sees what the others are building, what is
-          finished, or what was decided.
-        </p>
+        <p className="ls-body">Everyone prompts their own AI. Nobody sees what the others built or decided.</p>
       </div>
 
       <div className="ls-setups" aria-label="Three separate setups">

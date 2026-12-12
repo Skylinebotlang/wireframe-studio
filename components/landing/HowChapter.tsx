@@ -15,24 +15,22 @@
 // Reduced motion: no scroll story; every stage and layer is shown at once.
 //
 // Colours: orange is the AI only (its layer and threads). Wine is people.
-// Then: "Ready when your team is." + Start the chat.
 // ─────────────────────────────────────────────────────────────────────────────
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { StartChatButton } from "./StartChatButton";
 import { prefersReducedMotion } from "./bus";
 
 gsap.registerPlugin(ScrollTrigger);
 
 // The four layers, bottom to top. Only facts the product really does.
 const STAGES = [
-  { t: "One shared board", d: "Create a room and share the link. Everyone who joins gets a name and a live cursor on the same canvas." },
-  { t: "Everyone adds a note", d: "PMs, designers and developers drop prompt notes in their own words. Nobody has to agree first." },
-  { t: "The AI settles the clashes", d: "The agent reads all the notes together, resolves where they clash and explains how it merged them." },
-  { t: "Screens for the whole room", d: "It draws phone-sized wireframes live on the canvas, so everyone sees the same result at the same time." },
+  { t: "One shared board", d: "Start a board and share the link. Everyone gets a name and a live cursor." },
+  { t: "Everyone adds a note", d: "PMs, designers and developers write prompt notes in their own words." },
+  { t: "The AI settles the clashes", d: "It reads every note, settles the clashes and explains how it merged them." },
+  { t: "Screens for the whole team", d: "It draws phone-sized wireframes live, so everyone sees the same result." },
 ];
 
 // Isometric helpers: a spot on a plate (u, v from 0 to 1) becomes an SVG point around the plate's centre.
@@ -203,11 +201,6 @@ export function HowChapter() {
             </svg>
           </div>
         </div>
-      </div>
-
-      <div className="ls-how-cta">
-        <p className="ls-h3">Ready when your team is.</p>
-        <StartChatButton />
       </div>
     </section>
   );

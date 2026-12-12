@@ -15,7 +15,7 @@ export function FinalChapter() {
       <h2 id="ls-final-title" className="ls-h1 ls-final-title">
         Bring your team to one canvas.
       </h2>
-      <p className="ls-body ls-final-body">Make a room, share the link, and start prompting together.</p>
+      <p className="ls-body ls-final-body">Start a board, share the link, prompt together.</p>
       <div className="ls-final-actions">
         <Cursor name="Priya" className="ls-cur--person ls-final-c1" />
         <Cursor name="Leo" className="ls-cur--person ls-final-c2" />

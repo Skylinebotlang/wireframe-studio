@@ -41,12 +41,9 @@ export function TryChapter() {
     <section id="try" className="ls-chapter ls-try" aria-labelledby="ls-try-title">
       <div className="ls-try-head">
         <h2 id="ls-try-title" className="ls-h2">
-          Try it here. No sign-up.
+          Try it. No sign-up.
         </h2>
-        <p className="ls-body">
-          Drop a note, ask the agent, watch it draw. The agent in this demo is scripted, so it runs in your browser
-          without a key.
-        </p>
+        <p className="ls-body">Drop a note and watch the AI draw. This demo is scripted, so it needs no key.</p>
       </div>
 
       <div className="ls-demo">
@@ -68,14 +65,14 @@ export function TryChapter() {
         <div>
           <h3 className="ls-h3">Bring your own AI</h3>
           <p className="ls-body">
-            The agent runs on your own key from Gemini, Claude, OpenAI, Groq, OpenRouter or another supported service. It is saved only in this browser.
+            Runs on your own key from Gemini, Claude, OpenAI and {PROVIDER_IDS.length - 3} more services. Saved only
+            in this browser.
           </p>
         </div>
         <ul className="ls-providers">
           {SHOWN.map((id) => (
             <li key={id}>
               <span className="ls-prov-name">{PROVIDERS[id].label}</span>
-              <span className="ls-mono ls-prov-k">Your {PROVIDERS[id].company} key</span>
             </li>
           ))}
           <li>

@@ -14,7 +14,7 @@
 //   3. How it works sticky four-layer story: board, notes, AI, screens (HowChapter)
 //   3b. Live together  named cursors + the activity feed (LiveChapter)
 //   4. Try it       the clickable demo + bring your own AI (TryChapter)
-//   5. Join         Start the chat + footer (FinalChapter)
+//   5. Join         Start a board + footer (FinalChapter)
 //
 // Behind it all: the skyline background (World): a calm loop at the top, then a
 // 10-second camera flight through the city that your scroll plays forward and back,

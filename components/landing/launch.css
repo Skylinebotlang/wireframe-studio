@@ -291,7 +291,7 @@ html.ls-lock {
   text-underline-offset: 5px;
 }
 
-/* ── Start the chat dialog ─────────────────────────────────────────────── */
+/* ── Start a board dialog ──────────────────────────────────────────────── */
 .ls-dialog {
   background: transparent;
   border: 0;
@@ -958,15 +958,6 @@ html.ls-lock {
     transition: none;
   }
 }
-.ls-how-cta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-  padding: 24px var(--gutter) 96px;
-}
-
 /* Try it */
 .ls-demo {
   margin-top: 40px;

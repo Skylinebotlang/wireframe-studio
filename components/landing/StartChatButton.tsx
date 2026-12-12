@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// "START THE CHAT" — the one button the whole site leads to. It appears in
-// the top bar, the hero, after "How it works", and at the very end.
+// "START A BOARD" — the one button the whole site leads to. It appears in
+// the top bar, the hero and at the very end.
 //
 // Pressing it opens a small choice:
 //   • I have an account → Sign in (the existing /login page)
@@ -33,7 +33,7 @@ export function StartChatButton({ size = "lg", className = "" }: { size?: "lg" |
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
       >
-        Start the chat
+        Start a board
       </button>
 
       {open && (

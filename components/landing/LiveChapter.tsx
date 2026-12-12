@@ -62,9 +62,9 @@ export function LiveChapter() {
     <section ref={root} id="live" className="ls-chapter ls-live" aria-labelledby="ls-live-title">
       <div className="ls-chapter-text">
         <h2 id="ls-live-title" className="ls-h2">
-          See who’s building what, as it happens.
+          See who’s building what, live.
         </h2>
-        <p className="ls-body">Live cursors with names. A feed of every idea, every AI run, and every pause, pick or undo.</p>
+        <p className="ls-body">Named cursors and a feed of every note, AI run, pick, pause and undo.</p>
       </div>
 
       <div className="ls-live-grid">

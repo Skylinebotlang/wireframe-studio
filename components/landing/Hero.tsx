@@ -339,8 +339,7 @@ export function Hero() {
           <div className="ls-hero-text">
             <p className="ls-sub">Three teams. One canvas. One answer.</p>
             <p className="ls-lede">
-              Your whole team prompts one AI on one live canvas. It reads every request, merges the clashes, and draws
-              the screens where everyone can see them.
+              Your team prompts one AI on one shared canvas. It merges the clashes and draws the screens for everyone.
             </p>
           </div>
           <div className="ls-actions">

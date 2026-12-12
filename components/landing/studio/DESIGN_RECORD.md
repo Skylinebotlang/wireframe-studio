@@ -101,6 +101,19 @@ marked placeholders, and a section made only of placeholders stays hidden.
   Close-up debug camera: `/?debug3d`, then `window.__tableCam([x,y,z],[x,y,z])`.
 - 2026-11-09: switched to our navy palette (page + 3D room) and moved the
   page from /new to the homepage /. The launch site v2 homepage is in git history.
+- 2026-12-10: share picture + 404. `app/opengraph-image.jpg` (1200 × 630) is a
+  painted still of the round table (Higgsfield GPT Image 2.6, made from our 3D
+  scene, no text; source and 3 other variants in `archive/higgsfield-stills/`).
+  The same painting (`public/roundtable-painted.jpg`) shows behind the story
+  when WebGL fails (only then; normal visitors never download it). New
+  `app/not-found.tsx`: Geist, navy, one wine button "Go to the homepage".
+- 2026-12-10: hero animation (all in `table3d.ts`, chapter 0 only). Arrival,
+  once, 2.2 s: dark room, lamp up, camera glides down, the ember lights last
+  with one pulse. Idle: each person speaks in turn (3.4 s); their note lifts
+  and tilts with a soft rose glow, the ember leans in and sends an orange
+  thread. Desktop mouse: ember and heads turn a little toward it. Reduced
+  motion: none of it. The headline still rises in on page load (not delayed,
+  so the text shows fast).
 - Next in the audit queue: Benefits hierarchy (stacked headings, picker wrap on
   phones), card overload + repeated Steps section, half empty Team card, legal
   links / 404 / og:image (need papi's content).

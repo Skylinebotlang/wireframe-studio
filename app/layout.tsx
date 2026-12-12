@@ -47,6 +47,8 @@ export const metadata: Metadata = {
   title: "Wireframe Studio: multiplayer AI workspace",
   description:
     "A shared canvas where PMs, designers and developers drop prompt notes and an AI agent turns them into wireframes, together.",
+  // Link previews on X use the big picture (app/opengraph-image.jpg).
+  twitter: { card: "summary_large_image" },
   // The site is already dark: tell the Dark Reader extension to leave it
   // alone (it was painting selected sticky notes solid black).
   other: { "darkreader-lock": "true" },

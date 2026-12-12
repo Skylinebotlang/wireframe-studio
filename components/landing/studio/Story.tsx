@@ -12,12 +12,13 @@
 //
 // Desktop: text on the left, the table on the right. Phones: the table up top,
 // text in a dark panel at the bottom. The 3D code loads after the page has
-// painted; with no WebGL the text still tells the whole story on black.
+// painted; with no WebGL a painted still of the table (public/roundtable-painted.jpg) shows instead.
 // ─────────────────────────────────────────────────────────────────────────────
 "use client";
 
 import { useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
-import { useEffect, useRef } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { CtaLink } from "./CtaLink";
 import { Item, Reveal, Stagger } from "./motion";
 import type { TableHandle } from "./table3d";
@@ -52,6 +53,7 @@ export function Story() {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<TableHandle | null>(null);
   const reduced = useReducedMotion();
+  const [noGL, setNoGL] = useState(false);
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
 
   useMotionValueEvent(scrollYProgress, "change", (p) => scene.current?.setStop(p * LAST));
@@ -61,19 +63,24 @@ export function Story() {
     if (!el) return;
     let cancelled = false;
     // Canvas text uses the page's font, so wait for it before drawing cards.
-    Promise.all([import("./table3d"), document.fonts.ready]).then(([{ createTable }]) => {
-      if (cancelled) return;
-      try {
-        scene.current = createTable(el, {
-          reduced: !!reduced,
-          small: innerWidth < 900,
-          font: getComputedStyle(el).fontFamily,
-        });
-        scene.current.setStop(scrollYProgress.get() * LAST);
-      } catch {
-        // No WebGL: the black stage stays, the text still tells the story.
-      }
-    });
+    Promise.all([import("./table3d"), document.fonts.ready])
+      .then(([{ createTable }]) => {
+        if (cancelled) return;
+        try {
+          scene.current = createTable(el, {
+            reduced: !!reduced,
+            small: innerWidth < 900,
+            font: getComputedStyle(el).fontFamily,
+          });
+          scene.current.setStop(scrollYProgress.get() * LAST);
+        } catch {
+          // No WebGL: show the painted still of the table instead (public/roundtable-painted.jpg).
+          setNoGL(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setNoGL(true);
+      });
     return () => {
       cancelled = true;
       scene.current?.dispose();
@@ -83,7 +90,13 @@ export function Story() {
 
   return (
     <section id="story" ref={section} className="relative">
-      <div className="sticky top-0 h-[100svh] overflow-hidden" aria-hidden>
+      {/* #0d0a1b = average edge colour of the painting, so its edges don't show. */}
+      <div className={`sticky top-0 h-[100svh] overflow-hidden ${noGL ? "bg-[#0d0a1b]" : ""}`} aria-hidden>
+        {noGL && (
+          <div className="absolute inset-x-0 top-24 aspect-[1344/752] md:inset-x-auto md:right-0 md:top-1/2 md:w-[65%] md:-translate-y-1/2">
+            <Image src="/roundtable-painted.jpg" alt="" fill sizes="(min-width: 768px) 65vw, 100vw" className="object-cover" />
+          </div>
+        )}
         <div ref={host} className="absolute inset-0" />
       </div>
 

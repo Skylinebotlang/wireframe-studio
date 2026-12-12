@@ -6,6 +6,11 @@
 //   0  Hero       a dark room, one lamp over a round table. A PM, a designer
 //                 and a developer sit around it, notes scattered. In the
 //                 middle, a small orange ember: the AI, waiting.
+//                 Arrival (once, 2.2 s): the room starts dark, the lamp comes
+//                 up, the camera glides down, the ember lights last.
+//                 Idle: each person speaks in turn; their note lifts with a
+//                 rose glow, the ember leans in and sends them an orange thread.
+//                 Desktop: the ember and heads turn a little toward the mouse.
 //   1  The mess   each person's note stands up: three different checkouts.
 //   2  Reading    the ember rises and glows; the notes gather around it,
 //                 each tied to it by a thin orange thread.
@@ -17,9 +22,10 @@
 //                 copy of the decision sits in front of every person.
 //
 // Colors: the page's blacks, wine for people's notes, ORANGE = the AI only.
-// Reduced motion: nothing drifts, the scene jumps straight to each chapter.
+// Reduced motion: no arrival, no idle life, no mouse-follow; the scene jumps straight to each chapter.
 // ─────────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
+import { THEME } from "@/lib/theme";
 import { createPerson, type Role } from "./people3d";
 
 const VOID = 0x090719; // navy room, same as the page
@@ -27,7 +33,7 @@ const INK = 0xf8f4f5;
 const FAINT = 0x9e99a8;
 const WINE = 0x681e2e;
 const ROSE = 0xe0607e;
-const AI = 0xff6b2c;
+const AI = parseInt(THEME.agent.slice(1), 16); // the agent orange, as a three.js number
 
 const lin = (hex: number) => new THREE.Color(hex).convertSRGBToLinear();
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -58,6 +64,12 @@ const CAMS = [
   { pos: [0, 3.9, 7.6], look: [0, 1.8, 0] },
   { pos: [0, 11, 2.4], look: [0, 0.8, 0] },
 ];
+
+// Hero arrival ("lights on") and the hero's idle life.
+const INTRO_MS = 2200; // lamp comes up, camera glides in, the ember lights last
+const INTRO_FROM = [0, 2.6, 4.5]; // the camera starts this much higher and further back
+const TURN = 3.4; // seconds each person speaks in the hero
+const easeOut = (x: number) => 1 - Math.pow(1 - x, 4); // close to the page's cubic-bezier(0.22, 1, 0.36, 1)
 
 /** Draws a card on a canvas and returns it as a texture. */
 function cardTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
@@ -96,7 +108,8 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
   const camera = new THREE.PerspectiveCamera(small ? 58 : 42, 1, 0.1, 100);
 
   // ── Light: one warm lamp over the table, a little fill ──────────────────
-  scene.add(new THREE.AmbientLight(lin(0xffffff), 0.3));
+  const ambient = new THREE.AmbientLight(lin(0xffffff), 0.3);
+  scene.add(ambient);
   const rimLight = new THREE.DirectionalLight(lin(0xffffff), 0.35); // soft edge light from behind
   rimLight.position.set(0, 4, -8);
   scene.add(rimLight);
@@ -117,7 +130,7 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
   {
     const pts: number[] = [];
     const step = small ? 0.7 : 0.5;
-    for (let x = -14; x <= 14; x += step) for (let z = -14; z <= 10; z += step) pts.push(x, 0.003, z);
+    for (let x = -14; x <= 14; x += step) for (let z = -14; z <= 18; z += step) pts.push(x, 0.003, z); // past the arrival camera's start, so no edge shows
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
     scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: lin(0x34325a), size: small ? 0.05 : 0.04 })));
@@ -217,6 +230,24 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
     scene.add(m);
     return m;
   });
+  // Hero: a soft rose glow under whoever is speaking (people's colour, never orange).
+  const noteGlowTex = cardTexture(128, 128, (g, w, h) => {
+    const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    r.addColorStop(0, "rgba(224,96,126,0.55)");
+    r.addColorStop(1, "rgba(224,96,126,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, w, h);
+  });
+  const noteGlows = notes.map(() => {
+    const s = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: noteGlowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0 }),
+    );
+    s.scale.set(1.6, 1.1, 1);
+    s.visible = false;
+    scene.add(s);
+    return s;
+  });
+
   const scrapMat = new THREE.MeshStandardMaterial({ color: lin(WINE), roughness: 0.8 });
   const scraps = Array.from({ length: small ? 6 : 10 }, (_, i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.3), scrapMat);
@@ -243,11 +274,10 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
   );
   scene.add(core, glow);
 
-  // Orange threads from each note to the ember.
-  const threadMat = new THREE.LineBasicMaterial({ color: lin(AI), transparent: true, opacity: 0, toneMapped: false });
+  // Orange threads from each note to the ember (each has its own material: in the hero only the speaker's shows).
   const threads = notes.map(() => {
     const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-    const l = new THREE.Line(g, threadMat);
+    const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: lin(AI), transparent: true, opacity: 0, toneMapped: false }));
     scene.add(l);
     return l;
   });
@@ -258,10 +288,10 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
     g.fillStyle = "#131224";
     g.fill();
     g.lineWidth = 6;
-    g.strokeStyle = "#ff6b2c";
+    g.strokeStyle = THEME.agent;
     g.stroke();
     g.textBaseline = "middle";
-    g.fillStyle = "#ff6b2c";
+    g.fillStyle = THEME.agent;
     g.font = `600 40px ${font}`;
     g.fillText("Decision", 40, 62);
     g.fillStyle = "#f8f4f5";
@@ -372,6 +402,20 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
   const UP = new THREE.Vector3(0, 1, 0);
   const talking = [0, 0, 0];
 
+  // Hero: the ember and the heads turn a little toward the visitor's mouse (desktop mouse only).
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0, on: 0 };
+  const onPointer = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const r = host.getBoundingClientRect();
+    mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    mouse.y = ((e.clientY - r.top) / r.height) * 2 - 1;
+    mouse.on = 1;
+  };
+  if (!reduced && !small) window.addEventListener("pointermove", onPointer, { passive: true });
+  let introSkip: boolean | null = null; // decided on the first frame
+  const visitor = new THREE.Vector3();
+  const tip = new THREE.Vector3();
+
   // Development only: open /?debug3d and call window.__tableCam([x,y,z],[x,y,z])
   // in the console to look closely at the models. Ignored for normal visitors.
   let debugCam: { pos: number[]; look: number[] } | null = null;
@@ -394,12 +438,27 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
     const t = reduced ? 0 : (performance.now() - start) / 1000;
     u = reduced ? target : u + (target - u) * 0.07;
 
+    // Arrival: dark room → lamp up → camera glides in → the ember lights last, once.
+    if (introSkip === null) introSkip = reduced || target > 0.3; // reloaded part-way down: no intro
+    const intro = introSkip ? 1 : clamp01((performance.now() - start) / INTRO_MS);
+    const lampOn = smooth(range(intro, 0, 0.55));
+    const camIn = easeOut(intro);
+    const ignite = smooth(range(intro, 0.55, 0.8));
+    const flare = 1 + 0.35 * Math.sin(Math.PI * range(intro, 0.7, 1)); // one soft pulse as it lights
+    const settled = smooth(range(intro, 0.9, 1));
+    lamp.intensity = 1.6 * lampOn;
+    ambient.intensity = 0.3 * mix(0.25, 1, lampOn);
+    rimLight.intensity = 0.35 * lampOn;
+
     // Camera between the two nearest chapters.
     const i0 = Math.min(CAMS.length - 1, Math.floor(u));
     const i1 = Math.min(CAMS.length - 1, i0 + 1);
     const f = smooth(u - i0);
     camPos.set(...(CAMS[i0].pos as [number, number, number])).lerp(a.set(...(CAMS[i1].pos as [number, number, number])), f);
     camLook.set(...(CAMS[i0].look as [number, number, number])).lerp(b.set(...(CAMS[i1].look as [number, number, number])), f);
+    camPos.x += INTRO_FROM[0] * (1 - camIn);
+    camPos.y += INTRO_FROM[1] * (1 - camIn);
+    camPos.z += INTRO_FROM[2] * (1 - camIn);
     if (!reduced) camPos.x += Math.sin(t * 0.15) * 0.15;
     if (pullBack !== 1) camPos.sub(camLook).multiplyScalar(pullBack).add(camLook);
     if (debugCam) {
@@ -416,16 +475,30 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
     const draw = smooth(range(u, 3.1, 3.9));
     const over = smooth(range(u, 4.15, 4.85));
 
+    // The hero's idle life: one person speaks at a time, the AI listens.
+    const hero = (1 - lift) * settled * (reduced ? 0 : 1); // fades out as the story starts
+    mouse.sx += (mouse.x - mouse.sx) * 0.05;
+    mouse.sy += (mouse.y - mouse.sy) * 0.05;
+    const follow = hero * mouse.on;
+    const speaker = reduced ? 0 : Math.floor(t / TURN) % 3;
+    const ph = reduced ? 0 : (t % TURN) / TURN; // 0 → 1 through one person's turn
+    const heard = Math.sin(Math.PI * ph) * hero; // rises, then falls, each turn
+    const reach = smooth(range(ph, 0.1, 0.4)) * (1 - smooth(range(ph, 0.8, 1))); // thread grows out, then fades
+
     // The AI: an ember at first, rising and glowing while it works.
     const awake = Math.max(orbit, 0.15) * (1 - over * 0.5);
     const coreY = mix(TABLE_Y + 0.25, 2.35, orbit) - draw * 0.35;
     const pulse = reduced ? 1 : 1 + Math.sin(t * 2.4) * 0.06;
-    core.position.set(0, coreY, 0);
-    core.scale.setScalar(mix(0.6, 1, orbit) * pulse);
+    // In the hero the ember leans toward whoever speaks, and a little toward the mouse.
+    const sd = seatDir[speaker];
+    core.position.set(sd.x * 0.18 * heard + mouse.sx * 0.12 * follow, coreY - mouse.sy * 0.06 * follow, sd.z * 0.18 * heard);
+    core.scale.setScalar(Math.max(0.001, mix(0.6, 1, orbit) * pulse * ignite * flare));
+    core.visible = ignite > 0.01;
     glow.position.copy(core.position);
-    glow.scale.setScalar(mix(0.9, 2.6, awake) * pulse);
+    glow.scale.setScalar(Math.max(0.001, mix(0.9, 2.6, awake) * pulse * ignite * flare));
+    glow.visible = ignite > 0.01;
     aiLight.position.copy(core.position);
-    aiLight.intensity = mix(0.4, 2.2, awake);
+    aiLight.intensity = mix(0.4, 2.2, awake) * ignite * flare;
 
     // The notes.
     notes.forEach((m, k) => {
@@ -440,6 +513,7 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
       const clashAt = k === 0 ? [-1.75, 2.45, 0.1] : k === 2 ? [1.75, 2.45, 0.1] : [0, 3.25, -0.7];
       pos.lerp(helper.position.set(clashAt[0], clashAt[1], clashAt[2]), clash);
       pos.lerp(a.set(d.x * 1.75, TABLE_Y + 0.012, d.z * 1.75), draw);
+      if (k === speaker) pos.y += 0.12 * heard; // the speaker's note lifts a little
       m.position.copy(pos);
 
       // Lying flat (readable from the viewer) ↔ standing, facing the camera.
@@ -450,22 +524,32 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
       faceQ.copy(helper.quaternion);
       // The clash: the PM's and the developer's notes turn to face each other.
       if (k !== 1) faceQ.multiply(helper.quaternion.setFromAxisAngle(UP, (k === 0 ? 0.45 : -0.45) * clash));
-      const stand = lift * (1 - draw);
+      const stand = Math.max(lift * (1 - draw), k === speaker ? 0.3 * heard : 0); // ...and tilts toward the viewer
       m.quaternion.copy(flatQ).slerp(faceQ, stand);
       m.scale.setScalar(mix(0.85, 1, stand));
       // At the end the decision replaces the notes in front of everyone.
       (m.material as THREE.MeshBasicMaterial).opacity = 1 - over;
       m.visible = over < 0.99;
 
-      // Thread to the AI while it reads and decides.
+      // Rose glow under the speaker's note (hero only).
+      const ng = noteGlows[k];
+      const glowO = k === speaker ? heard : 0;
+      (ng.material as THREE.SpriteMaterial).opacity = glowO;
+      ng.visible = glowO > 0.01;
+      ng.position.set(m.position.x, m.position.y + 0.05, m.position.z);
+
+      // Thread from the ember to the note: to everyone while it reads and decides;
+      // in the hero, only to the speaker, growing out from the ember.
+      const listen = k === speaker ? reach * hero : 0;
+      const tm = threads[k].material as THREE.LineBasicMaterial;
+      tm.opacity = Math.max(0.75 * orbit * (1 - draw), 0.6 * listen);
+      threads[k].visible = tm.opacity > 0.01;
+      tip.copy(core.position).lerp(m.position, orbit > 0.01 ? 1 : reach);
       const pts = threads[k].geometry.attributes.position as THREE.BufferAttribute;
-      pts.setXYZ(0, m.position.x, m.position.y, m.position.z);
+      pts.setXYZ(0, tip.x, tip.y, tip.z);
       pts.setXYZ(1, core.position.x, core.position.y, core.position.z);
       pts.needsUpdate = true;
     });
-    threadMat.opacity = 0.75 * orbit * (1 - draw);
-    threads.forEach((l) => (l.visible = threadMat.opacity > 0.01));
-
     // The scraps disappear once the agent has read everything.
     scraps.forEach((s) => (s.visible = orbit < 0.98));
 
@@ -505,9 +589,9 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
     //   reading   everyone watches the AI     clash: the decision; PM and dev argue
     //   screens   everyone watches the screens being drawn
     //   context   heads down at their own copy of the decision, leaning in
-    const speaker = reduced ? 0 : Math.floor(t / 3.4) % 3;
     people.forEach((p, k) => {
       const lookAt = a.copy(k === speaker ? headAt[(k + 1) % 3] : headAt[speaker]);
+      lookAt.lerp(visitor.set(mouse.sx * 3, 1.5 - mouse.sy * 0.8, 7), 0.35 * follow); // glance at the visitor
       lookAt.lerp(notes[k].position, lift);
       lookAt.lerp(core.position, orbit);
       lookAt.lerp(decision.position, clash);
@@ -519,7 +603,7 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
     });
     // Name tags: there for the introductions, gone once the AI starts reading.
     tags.forEach((s) => {
-      const o = 1 - orbit;
+      const o = (1 - orbit) * lampOn;
       (s.material as THREE.SpriteMaterial).opacity = o;
       s.visible = o > 0.01;
     });
@@ -541,6 +625,7 @@ export function createTable(host: HTMLElement, opts: { reduced: boolean; small: 
     },
     dispose() {
       cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onPointer);
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);

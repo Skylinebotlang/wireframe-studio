@@ -17,7 +17,7 @@ our `/api/*` routes, which check the sign-in first (`lib/server/auth-server.ts`)
 | `decisions` | design decision | `board_id`, `kind` (merge / pick), `summary`, `decision`, `decided_by`, `screens` | Decision log tab. `lib/server/decisions-db.ts`. Deleted with the board (cascade) |
 | `board_briefs` | design brief, one per board | `board_id`, `doc`, `dos`, `donts`, `brand_colors` (palette), `brand_font`, `locked_style`, `updated_by_name` | Brief panel; read by Make it real. `lib/server/brief-db.ts`. Owner/editors write. Deleted with the board (cascade) |
 | `board_images` | brief picture | `board_id`, `kind` (logo / reference), `note`, `mime`, `data` (base64) | Logo + up to 5 references, sent to the AI by Make it real. `lib/server/brief-db.ts`. Deleted with the board (cascade) |
-| `agent_usage` | person × day (UTC) | `user_id`, `day`, `runs` | per-person daily limit (50). Functions `claim_agent_run` / `refund_agent_run`. `lib/server/user-limit.ts` |
+| `agent_usage` | person × day (UTC) | `user_id`, `day`, `runs` | UNUSED: the old per-person daily limit (50) for an app AI key. Removed from the code (no app key any more); the table and functions `claim_agent_run` / `refund_agent_run` are still in the database |
 
 SQL for each table: `supabase/*.sql` (already applied; kept as a record).
 
@@ -45,8 +45,9 @@ and `lib/design/agent-design-room.ts`):
 | `colors` | each person's cursor colour by name, for the feed and decision log | one per person |
 
 **Room metadata (server-written only)**: the per-room limit:
-`agentLastRunAt` (10 s cooldown) and `agentRuns` (50 per day).
-`lib/server/rate-limit.ts`.
+`agentLastRunAt` (10 s cooldown). `lib/server/rate-limit.ts`.
+(Older rooms may still carry unused `agentDay` / `agentRuns` keys from the
+removed daily limit.)
 
 ## 3. The person's own browser (localStorage). Never leaves their computer
 
@@ -58,7 +59,8 @@ and `lib/design/agent-design-room.ts`):
 
 ## 4. Server settings (Vercel environment variables / `.env.local`)
 
-Secret keys: Liveblocks secret, Supabase secret, the app's AI keys. Server only;
+Secret keys: Liveblocks secret, Supabase secret (no AI keys: the agent only
+runs on each person's own key). Server only;
 never `NEXT_PUBLIC_`, never in code. The only public ones are the Supabase URL
 and publishable key (they can sign people in, not read tables).
 

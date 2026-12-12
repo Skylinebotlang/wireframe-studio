@@ -31,8 +31,8 @@
 //
 // KEYS: same as the agent (lib/agent/agent-brains.ts pickBrain): the person's own
 // key for this one call. No own key → refused (there is no app key).
-// Each call counts as one run against the room's daily limit
-// (lib/server/rate-limit.ts), with no cooldown between screens.
+// Each call marks the room's last agent run (lib/server/rate-limit.ts), with
+// no cooldown between screens.
 // AGENT_PROVIDER=mock (not in production) answers with fixed samples, no AI
 // and no rate limit, for testing.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -40,7 +40,6 @@
 import { NextResponse } from "next/server";
 import { askBrain, pickBrain, type BrainJob } from "@/lib/agent/agent-brains";
 import { claimAgentRun, refundAgentRun } from "@/lib/server/rate-limit";
-import { claimUserRun, refundUserRun } from "@/lib/server/user-limit";
 import { getSignedInUser } from "@/lib/server/auth-server";
 import { aiCheck } from "@/lib/server/boards-db";
 import { getBrief, listImages } from "@/lib/server/brief-db";
@@ -156,7 +155,7 @@ export async function POST(request: Request) {
   if (kind === "style") {
     const screens = names(body.screens);
     if (screens.length === 0) return friendlyError("There are no screens to make real yet. Frame an idea first.", 400);
-    // A locked style is reused as it is: no AI call, nothing counted.
+    // A locked style is reused as it is: no AI call, no rate limit.
     // ("Try 3 styles" ignores the lock: it's asking for new options.)
     if (brief?.lockedStyle && !variant) {
       return NextResponse.json({ styleGuide: brief.lockedStyle, providerLabel: "the locked style", usedOwnKey: true });
@@ -199,24 +198,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ html: checked.html, ...info });
   }
 
-  // ── 3. Whose key, then the room's daily limit (before the AI is called) ──
+  // ── 3. Whose key, then mark the room's last run (before the AI is called) ──
   const brain = pickBrain(body.aiKey);
   if ("error" in brain) return friendlyError(brain.error, brain.status);
-  const personal = brain.usedOwnKey ? null : await claimUserRun(me.id);
-  if (personal) return friendlyError(personal, 429);
-  const limited = await claimAgentRun(roomId, !brain.usedOwnKey, 0);
-  if (limited) {
-    if (!brain.usedOwnKey) await refundUserRun(me.id);
-    return friendlyError(limited, 429);
-  }
+  const limited = await claimAgentRun(roomId, 0);
+  if (limited) return friendlyError(limited, 429);
   const info = { providerLabel: PROVIDERS[brain.provider].label, usedOwnKey: brain.usedOwnKey };
 
   // ── 4. Ask the AI, then check the answer before it can reach the canvas ──
   const job = { ...(kind === "style" ? STYLE_JOB : kind === "review" ? REVIEW_JOB : SCREEN_JOB), images };
   // A failed AI call gives its run back (same as the agent; see Retry).
   const failed = async (message: string, status: number) => {
-    await refundAgentRun(roomId, !brain.usedOwnKey);
-    if (!brain.usedOwnKey) await refundUserRun(me.id);
+    await refundAgentRun(roomId);
     return friendlyError(message, status);
   };
   const reply = await askBrain(brain, message, undefined, job);

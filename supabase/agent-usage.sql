@@ -1,6 +1,7 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- PER-PERSON DAILY LIMIT — agent runs per account per day (UTC), on the app's
--- own AI key. Used by lib/server/user-limit.ts. Applied once; kept as a record.
+-- own AI key. UNUSED: the code that called it was removed (there is no app
+-- key any more). Applied once; kept as a record.
 -- Server only: RLS on, functions executable by service_role only.
 -- ─────────────────────────────────────────────────────────────────────────────
 

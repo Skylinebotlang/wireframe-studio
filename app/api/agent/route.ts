@@ -6,7 +6,7 @@
 // This route:
 //   1. checks the idea / notes look sane (not empty, not huge),
 //   2. picks whose AI key to use (see below), then checks the room isn't
-//      over its limit (1 run per 10 seconds, 50 free runs a day: lib/server/rate-limit.ts),
+//      over its limit (1 run per 10 seconds: lib/server/rate-limit.ts),
 //   3. sends all the notes to that AI in one message (lib/agent/agent-brains.ts),
 //   4. double-checks the JSON answer (lib/agent/agent-schema.ts) before returning it,
 //   5. returns a friendly error message if anything goes wrong.
@@ -37,7 +37,6 @@ import { validateAgentResult, type AgentNote, type BoardScreen } from "@/lib/age
 import { askBrain, pickBrain } from "@/lib/agent/agent-brains";
 import { scanPartial } from "@/lib/agent/stream-scan";
 import { claimAgentRun, refundAgentRun } from "@/lib/server/rate-limit";
-import { claimUserRun, refundUserRun } from "@/lib/server/user-limit";
 import { getSignedInUser, type SignedInUser } from "@/lib/server/auth-server";
 import { addDecisions, decisionsForPrompt } from "@/lib/server/decisions-db";
 import { boardsConfigured, aiCheck } from "@/lib/server/boards-db";
@@ -123,17 +122,10 @@ export async function POST(request: Request) {
   if ("error" in brain) return friendlyError(brain.error, brain.status);
   const { provider, usedOwnKey } = brain;
 
-  // ── Rate limit: checked AFTER the key is picked (own keys skip the daily
-  // cap) and BEFORE the AI is called, so a blocked run costs nothing.
-  // Per person first (atomic), then per room; if the room says no, give
-  // the person's run back.
-  const personal = usedOwnKey ? null : await claimUserRun(me.id);
-  if (personal) return friendlyError(personal, 429);
-  const limited = await claimAgentRun(roomId, !usedOwnKey);
-  if (limited) {
-    if (!usedOwnKey) await refundUserRun(me.id);
-    return friendlyError(limited, 429);
-  }
+  // ── Rate limit: the room's 10-second cooldown, checked BEFORE the AI is
+  // called, so a blocked run costs nothing.
+  const limited = await claimAgentRun(roomId);
+  if (limited) return friendlyError(limited, 429);
 
   // Lay the notes out as plain text the AI can read, one block per note.
   const notesBlocks = notes
@@ -177,11 +169,8 @@ export async function POST(request: Request) {
   };
 
   const log = (result: AgentResult) => recordMerges(roomId, me, result);
-  // A failed AI call doesn't count against the room's limits (see Retry).
-  const refund = async () => {
-    await refundAgentRun(roomId, !usedOwnKey);
-    if (!usedOwnKey) await refundUserRun(me.id);
-  };
+  // A failed AI call clears the room's cooldown, so Retry works right away.
+  const refund = () => refundAgentRun(roomId);
   if (wantsStream) return streamAgent(brain, promptText, runInfo, log, refund);
 
   // ── 4. Ask the AI ─────────────────────────────────────────────────────────

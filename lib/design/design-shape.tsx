@@ -18,6 +18,7 @@
 
 import { useStorage } from "@liveblocks/react/suspense";
 import { BaseBoxShapeUtil, HTMLContainer, T, type Editor, type RecordProps, type TLBaseShape, type TLFrameShape } from "tldraw";
+import { THEME } from "@/lib/theme";
 import { checkDesignHtml, PHONE_CSS_H, PHONE_CSS_W } from "./agent-design";
 import { screenshotHtml } from "./screenshot";
 
@@ -86,9 +87,9 @@ export class DesignShapeUtil extends BaseBoxShapeUtil<TLDesignShape> {
         <clipPath id={clip}>
           <rect width={w} height={h} rx={18} ry={18} />
         </clipPath>
-        <rect width={w} height={h} rx={18} ry={18} fill="#191a2f" />
+        <rect width={w} height={h} rx={18} ry={18} fill={THEME.raised} />
         {png && <image href={png} width={w} height={h} clipPath={`url(#${clip})`} preserveAspectRatio="none" />}
-        <rect width={w} height={h} rx={18} ry={18} fill="none" stroke="#ff6b2c" strokeWidth={2} />
+        <rect width={w} height={h} rx={18} ry={18} fill="none" stroke={THEME.agent} strokeWidth={2} />
       </g>
     );
   }
@@ -111,9 +112,9 @@ function DesignView({ w, h, designId, name }: TLDesignShape["props"]) {
         width: w,
         height: h,
         borderRadius: 18,
-        outline: "2px solid var(--agent, #ff6b2c)", // orange = made by the AI
-        boxShadow: "0 0 24px -8px var(--agent, #ff6b2c)",
-        background: "var(--raised, #191a2f)",
+        outline: `2px solid ${THEME.agent}`, // orange = made by the AI
+        boxShadow: `0 0 24px -8px ${THEME.agent}`,
+        background: THEME.raised,
       }}
     >
       <span
@@ -124,7 +125,7 @@ function DesignView({ w, h, designId, name }: TLDesignShape["props"]) {
           font: "500 11px var(--font-mono, monospace)",
           letterSpacing: "0.08em",
           textTransform: "uppercase",
-          color: "var(--agent, #ff6b2c)",
+          color: THEME.agent,
           whiteSpace: "nowrap",
         }}
       >

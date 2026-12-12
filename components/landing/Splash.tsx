@@ -13,11 +13,17 @@
 //
 // It shows once per browser tab: coming back from /login skips it
 // (remembered in sessionStorage, which is cleared when the tab closes).
+//
+// Wordmark font: Tektur (Google Fonts, SIL Open Font License: free, also for
+// commercial use). It replaced Bulzing, whose licence is non-commercial.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { Tektur } from "next/font/google";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LogoCore3D } from "./LogoCore3D";
 import { FluidCursor } from "./FluidCursor";
+
+const wordmarkFont = Tektur({ subsets: ["latin"], weight: ["600"] });
 
 const SEEN_KEY = "wireframe-studio-splash-seen";
 const EXIT_MS = 700; // keep in sync with .splash-exit in app/globals.css
@@ -127,7 +133,7 @@ export function Splash() {
       </p>
       <h1
         aria-label="Wireframe Studio"
-        className="neon-text mt-3 font-heading text-5xl font-semibold tracking-tight text-ink sm:text-7xl"
+        className={`neon-text mt-3 ${wordmarkFont.className} text-5xl font-semibold tracking-tight text-ink sm:text-7xl`}
       >
         {WORDMARK.map((ch, i) => (
           <span

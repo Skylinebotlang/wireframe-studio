@@ -2,8 +2,8 @@
 // 404 PAGE: what a visitor sees when the address leads nowhere (an old link,
 // a typo). Next.js shows it for any unknown URL.
 //
-// It follows the landing page look (components/landing/studio/DESIGN_RECORD.md):
-// Geist only, the navy background, one wine button, no orange.
+// Simple and calm: Geist, the navy background, one wine button, no orange
+// (orange is only for the AI). Colours and text styles: app/globals.css.
 // It is a server component: it renders on the server and has no client code.
 // Do not add a metadata export here; the root layout sets the page title.
 // ─────────────────────────────────────────────────────────────────────────────

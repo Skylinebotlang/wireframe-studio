@@ -44,9 +44,10 @@ const labelFont = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Wireframe Studio: multiplayer AI workspace",
+  // Category: "multiplayer AI wireframing tool" (chosen 2026-12-13).
+  title: "Wireframe Studio: multiplayer AI wireframing tool",
   description:
-    "A shared canvas where PMs, designers and developers drop prompt notes and an AI agent turns them into wireframes, together.",
+    "A multiplayer AI wireframing tool. Your PM, designer and developer drop their notes on one canvas, and the AI merges them into one agreed set of screens.",
   // Link previews on X use the big picture (app/opengraph-image.jpg).
   twitter: { card: "summary_large_image" },
   // The site is already dark: tell the Dark Reader extension to leave it

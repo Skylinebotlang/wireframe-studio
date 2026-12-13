@@ -1,27 +1,27 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// CHAPTER: START THE CHAT — the last call to action, then the footer.
-//
-// Three cursors (two people in wine, the agent in orange) rest around the
-// button: the whole team, already in the room, waiting for you.
-// No fake numbers, no logos: just the ask.
+// CHAPTER: JOIN — the three perspectives become one shared direction.
+// The final illustration echoes the separate chats from the problem chapter.
 // ─────────────────────────────────────────────────────────────────────────────
 import Image from "next/image";
-import { Cursor } from "./Cursor";
+import { FinalVisual } from "./FinalVisual";
 import { StartChatButton } from "./StartChatButton";
 
 export function FinalChapter() {
   return (
     <section id="start" className="ls-chapter ls-final dots" aria-labelledby="ls-final-title">
-      <h2 id="ls-final-title" className="ls-h1 ls-final-title">
-        Bring your team to one canvas.
-      </h2>
-      <p className="ls-body ls-final-body">Start a board, share the link, prompt together.</p>
-      <div className="ls-final-actions">
-        <Cursor name="Priya" className="ls-cur--person ls-final-c1" />
-        <Cursor name="Leo" className="ls-cur--person ls-final-c2" />
-        <Cursor name="Agent" ai className="ls-final-c3" />
-        <StartChatButton />
+      <div className="ls-final-copy">
+        <h2 id="ls-final-title" className="ls-h1 ls-final-title">
+          Three perspectives.<br />One canvas. One AI.
+        </h2>
+        <p className="ls-body ls-final-body">
+          Bring your team’s ideas together. One AI works through the clashes and turns them into screens everyone can see.
+        </p>
+        <div className="ls-final-actions">
+          <StartChatButton />
+          <a className="ls-textlink ls-final-demo" href="#try">Or try the demo</a>
+        </div>
       </div>
+      <FinalVisual />
     </section>
   );
 }

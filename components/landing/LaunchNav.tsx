@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// TOP BAR — logo + name on the left; on the right, the AI's status (the 3D
+// TOP BAR — no logo or name here (the hero shows the name big); on the right, the AI's status (the 3D
 // character shrinks into the round spot here after the hero) and a small
 // "Start a board" (it offers Sign in or Sign up, so no separate links).
 //
@@ -9,8 +9,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useLayoutEffect, useState } from "react";
 import { StartChatButton } from "./StartChatButton";
 
@@ -28,10 +26,6 @@ export function LaunchNav() {
 
   return (
     <header className="ls-nav">
-      <Link href="/" className="ls-brand" aria-label="Wireframe Studio, back to top">
-        <Image src="/logo-2d.png" alt="" width={28} height={28} priority />
-        <span>Wireframe Studio</span>
-      </Link>
       <div className="ls-nav-right">
         <div className="ls-status" aria-hidden>
           <span id="ls-spot-nav" className="ls-status-spot" />

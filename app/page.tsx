@@ -7,9 +7,8 @@
 //      Loader       then the 3D AI character draws itself in orange while the site
 //                   loads, turns solid, waves, and glides into the hero
 //                   (LaunchLoader + CharacterDock + agent3d).
-//   1. Hero         the first 8 seconds: three people build three screens
-//                   that don't match; the AI merges them into one.
-//                   "Everybody has the context, not just the AI." (Hero)
+//   1. Hero         the robot and the name "Wireframe Studio" (Tektur, neon),
+//                   then "Three teams. One canvas. One answer." + Start a board (Hero)
 //   2. The problem  three setups, no shared picture (ProblemChapter)
 //   3. How it works sticky four-layer story: board, notes, AI, screens (HowChapter)
 //   3b. Live together  named cursors + the activity feed (LiveChapter)

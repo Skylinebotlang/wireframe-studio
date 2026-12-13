@@ -18,12 +18,10 @@
 // commercial use). It replaced Bulzing, whose licence is non-commercial.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { Tektur } from "next/font/google";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LogoCore3D } from "./LogoCore3D";
 import { FluidCursor } from "./FluidCursor";
-
-const wordmarkFont = Tektur({ subsets: ["latin"], weight: ["600"] });
+import { wordmarkFont } from "./fonts";
 
 const SEEN_KEY = "wireframe-studio-splash-seen";
 const EXIT_MS = 700; // keep in sync with .splash-exit in app/globals.css

@@ -240,7 +240,7 @@ html.ls-lock {
   padding: 0 var(--gutter);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end; /* only the AI status and the button, on the right */
   background: color-mix(in srgb, var(--n0) 90%, transparent);
   border-bottom: 1px solid var(--hair);
   opacity: 0; /* the loader fades it in */
@@ -408,179 +408,69 @@ html.ls-lock {
   font-weight: 500;
 }
 
-/* ── Wireframe boxes (the product's grey boxes) ────────────────────────── */
-.ls-box {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--hair2);
-  background: var(--wire);
-  border-radius: 4px;
-  font-style: normal;
-}
-.ls-box span {
-  font-size: 11px;
-  color: var(--ink);
-}
-.ls-box--bar {
-  background: color-mix(in srgb, var(--ink) 8%, var(--n1));
-  border-color: transparent;
-}
-.ls-box--img {
-  background-color: var(--wire);
-  background-image:
-    linear-gradient(to top right, transparent calc(50% - 0.6px), var(--hair2) 50%, transparent calc(50% + 0.6px)),
-    linear-gradient(to bottom right, transparent calc(50% - 0.6px), var(--hair2) 50%, transparent calc(50% + 0.6px));
-}
-.ls-box--btn {
-  background: var(--n2);
-  border-color: color-mix(in srgb, var(--ink) 40%, transparent);
-  border-radius: 6px;
-}
-.ls-box--tab {
-  border-radius: 999px;
-}
-.ls-box--line {
-  border: 0;
-  background: color-mix(in srgb, var(--ink) 16%, var(--n1));
-  border-radius: 3px;
-}
-.ls-box-ai {
-  position: absolute;
-  inset: -1px;
-  border: 1.5px solid var(--ai);
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* ── Frames ────────────────────────────────────────────────────────────── */
-.ls-frame {
-  position: absolute;
-  background: var(--n1);
-  border: 1px solid var(--hair2);
-  border-radius: 10px;
-}
-.ls-frame-name {
-  position: absolute;
-  left: 0;
-  top: -24px;
-  font-size: 12px;
-  color: var(--dim);
-  white-space: nowrap;
-}
-.ls-frame-ai {
-  position: absolute;
-  inset: -1px;
-  border: 1.5px solid var(--ai);
-  border-radius: 10px;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ai) 14%, transparent);
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 .ls-hero {
   position: relative;
   min-height: 100svh;
-  padding: 84px var(--gutter) 76px;
+  padding: 88px var(--gutter) 76px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start; /* text sits high, so the skyline shows below it */
 }
 .ls-hero-top {
   display: grid;
   grid-template-columns: minmax(0, 25%) minmax(0, 1fr);
   gap: 24px;
-  align-items: end;
-  height: clamp(300px, calc(100svh - 500px), 540px);
+  align-items: center;
 }
 .ls-spot-hero {
   width: 100%;
-  max-width: 320px;
+  max-width: 200px;
   aspect-ratio: 0.92;
   justify-self: start;
 }
-.ls-stage {
-  position: relative;
-  height: 100%;
-  --fw: min(13vw, 190px);
-  --mw: min(19vw, 270px);
-}
-.ls-frame--person,
-.ls-frame--merged {
-  left: 50%;
-  top: 46%;
-  translate: -50% -50%;
-  aspect-ratio: 4 / 5;
-}
-.ls-frame--person {
-  width: var(--fw);
-  visibility: hidden; /* finished state: merged into one */
-}
-.ls-frame--merged {
-  width: var(--mw);
-  z-index: 1;
-}
-.ls-clash {
-  position: absolute;
-  right: 0;
-  bottom: -28px;
-  font-size: 11.5px;
-  padding: 3px 7px;
-  border-radius: 4px;
+/* The name, where the merging screen used to be. */
+.ls-mark {
+  margin: 0;
+  align-self: end;
+  font-weight: 600;
+  font-size: clamp(56px, 7.5vw, 140px);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
   color: var(--ink);
-  background: var(--n2);
-  border: 1px dashed color-mix(in srgb, var(--ink) 50%, transparent);
-  visibility: hidden;
+}
+.ls-mark-line {
+  display: block;
   white-space: nowrap;
 }
-.ls-frame--person [data-clash] {
-  border-style: dashed;
+.ls-mark-line--2 {
+  text-align: right;
 }
-.ls-decision {
+.ls-mark-ch {
+  display: inline-block;
+}
+/* Blueprint grid: faint drafting lines over the sky, fading out over the towers. */
+.ls-hero {
+  isolation: isolate;
+}
+.ls-hero::before {
+  content: "";
   position: absolute;
-  left: 0;
-  top: calc(100% + 12px);
-  width: max(100%, 300px);
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ai);
-}
-/* Where the cursors rest once the screens have merged. */
-.ls-cur--r1 {
-  left: calc(50% - var(--mw) / 2 - 78px);
-  top: 18%;
-}
-.ls-cur--r2 {
-  left: calc(50% + var(--mw) / 2 + 20px);
-  top: 38%;
-}
-.ls-cur--r3 {
-  left: calc(50% - var(--mw) / 2 - 64px);
-  top: 64%;
-}
-.ls-cur--rest-ai {
-  left: calc(50% + var(--mw) / 2 - 36px);
-  top: calc(46% + var(--mw) * 0.625 - 46px);
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 78%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 78%);
 }
 
 .ls-hero-copy {
   position: relative;
-  margin-top: 40px;
-}
-.ls-line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-.ls-line-in {
-  display: block;
-}
-.ls-line--2 {
-  text-align: right;
+  margin-top: 24px;
 }
 .ls-hero-foot {
   display: flex;
@@ -1040,39 +930,219 @@ html.ls-lock {
   color: var(--dim);
 }
 
-/* Join */
+/* Join: the three separate conversations resolve into a shared board. */
 .ls-final {
   min-height: 86svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(40px, 5vw, 90px);
   border-top: 1px solid var(--hair);
 }
+.ls-final-copy { max-width: 690px; }
 .ls-final-title {
   max-width: 14ch;
+  font-size: clamp(40px, 4.5vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
-.ls-final-body {
-  margin-top: 20px;
-}
+.ls-final-body { margin-top: 24px; max-width: 43ch; }
 .ls-final-actions {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 28px;
-  margin-top: 44px;
+  margin-top: 36px;
   flex-wrap: wrap;
 }
-.ls-final-c1 {
-  left: -14px;
-  top: -46px;
+.ls-final-demo { display: inline-flex; align-items: center; min-height: 44px; }
+.ls-finale-visual {
+  display: grid;
+  grid-template-columns: minmax(156px, 0.83fr) 32px minmax(220px, 1.17fr);
+  align-items: center;
+  width: 100%;
+  max-width: 740px;
+  justify-self: end;
 }
-.ls-final-c2 {
-  left: 120px;
-  top: 58px;
+.ls-finale-inputs { display: grid; gap: 12px; min-width: 0; }
+/* The three chats reuse the problem chapter's .ls-setup look, a bit more compact. */
+.ls-finale-input {
+  min-width: 0;
+  padding-bottom: 6px;
 }
-.ls-final-c3 {
-  left: 170px;
-  top: -52px;
+.ls-finale-input .ls-setup-bar { padding: 9px 12px; font-size: 11px; }
+.ls-finale-input .ls-setup-ask { padding: 12px 12px 6px; font-size: 13.5px; }
+.ls-finale-input .ls-setup-who { margin-bottom: 6px; font-size: 10.5px; }
+/* Their three notes, now side by side on the shared canvas (wine = people). */
+.ls-finale-notes {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.ls-finale-note {
+  padding: 8px 9px;
+  border-radius: 6px;
+  background: var(--wine);
+  color: var(--ink);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.ls-finale-note:nth-child(1) { rotate: -1.5deg; }
+.ls-finale-note:nth-child(3) { rotate: 1.5deg; }
+.ls-finale-note span { display: block; margin-bottom: 4px; font-size: 9.5px; opacity: 0.75; }
+.ls-finale-members i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--wine);
+  color: var(--ink);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+}
+.ls-finale-join { height: 1px; background: var(--hair2); position: relative; }
+.ls-finale-join span { position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--ai); }
+.ls-finale-board {
+  min-width: 0;
+  border: 1px solid var(--hair2);
+  border-radius: 12px;
+  background: var(--n1);
+  overflow: hidden;
+  box-shadow: 0 24px 60px -32px #000;
+}
+.ls-finale-board-bar {
+  min-height: 47px;
+  padding: 10px 15px;
+  border-bottom: 1px solid var(--hair);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ls-finale-board-name { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; }
+.ls-finale-board-name i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+.ls-finale-members { display: flex; padding-left: 6px; }
+.ls-finale-members i { margin-left: -6px; border: 2px solid var(--n1); width: 24px; height: 24px; font-size: 9px; }
+.ls-finale-board-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px clamp(14px, 2vw, 30px) 18px;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.ls-finale-agent {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ls-finale-agent i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--ai); }
+.ls-finale-agent-status { color: var(--dim); font-size: 11px; font-weight: 400; margin-left: auto; text-align: right; }
+.ls-finale-screen {
+  width: min(100%, 190px);
+  padding: 15px;
+  background: var(--n0);
+  border: 1px solid var(--hair2);
+  border-radius: 8px;
+  box-shadow: 0 14px 30px -20px #000;
+}
+.ls-finale-screen-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; }
+.ls-finale-screen-top i { width: 16px; height: 3px; border-radius: 2px; background: var(--dim); }
+.ls-finale-tabs { display: flex; gap: 10px; margin: 15px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--hair2); color: var(--dim); font-size: 9px; }
+.ls-finale-tabs span:first-child { color: var(--ink); }
+.ls-finale-product { display: flex; align-items: center; gap: 10px; padding: 9px; border: 1px solid var(--hair); border-radius: 5px; }
+.ls-finale-product-image { width: 31px; height: 31px; flex: none; border-radius: 3px; background: var(--n2); }
+.ls-finale-product-lines { display: grid; gap: 6px; flex: 1; }
+.ls-finale-product-lines i { height: 4px; border-radius: 2px; background: var(--hair2); }
+.ls-finale-product-lines i:last-child { width: 65%; }
+.ls-finale-summary { display: flex; justify-content: space-between; gap: 5px; margin: 16px 0; color: var(--dim); font-size: 10px; }
+.ls-finale-screen-button { padding: 8px 4px; border-radius: 4px; background: var(--wine); color: var(--ink); font-size: 10px; font-weight: 600; text-align: center; }
+.ls-finale-board-caption { margin-top: 14px; color: var(--dim); font-size: 11px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The visible picture is the fallback. Only the illustration animates, once. */
+  .ls-finale-visual.is-chats-active .ls-finale-input {
+    animation: ls-finale-chat-focus 550ms ease-out;
+  }
+  .ls-finale-visual.is-chats-active .ls-finale-input:nth-child(2) { animation-delay: 150ms; }
+  .ls-finale-visual.is-chats-active .ls-finale-input:nth-child(3) { animation-delay: 300ms; }
+  .ls-finale-join::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--wine) 70%, var(--ink));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ls-finale-visual.is-board-active .ls-finale-join::after {
+    animation: ls-finale-transfer 450ms 700ms ease-in-out both;
+  }
+  .ls-finale-visual.is-board-active .ls-finale-note {
+    animation: ls-finale-note-arrive 500ms 1050ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .ls-finale-visual.is-board-active .ls-finale-note:nth-child(2) { animation-delay: 1190ms; }
+  .ls-finale-visual.is-board-active .ls-finale-note:nth-child(3) { animation-delay: 1330ms; }
+  .ls-finale-visual.is-board-active .ls-finale-screen {
+    animation: ls-finale-checkout-reveal 550ms 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes ls-finale-chat-focus {
+    0%, 100% { border-color: var(--hair2); transform: translateX(0); }
+    45% { border-color: color-mix(in srgb, var(--wine) 65%, var(--ink)); transform: translateX(4px); }
+  }
+  @keyframes ls-finale-transfer {
+    0% { opacity: 0; transform: translateX(0); }
+    20%, 80% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(28px); }
+  }
+  @keyframes ls-finale-note-arrive {
+    from { opacity: 0.7; transform: translateY(5px); filter: brightness(1.3); }
+    to { opacity: 1; transform: translateY(0); filter: brightness(1); }
+  }
+  @keyframes ls-finale-checkout-reveal {
+    from { opacity: 0.55; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 560px) {
+    .ls-finale-join::after { top: 0; left: -3px; }
+    .ls-finale-visual.is-board-active .ls-finale-join::after { animation: ls-finale-transfer-down 350ms ease-in-out both; }
+    .ls-finale-visual.is-board-active .ls-finale-note { animation-delay: 300ms; }
+    .ls-finale-visual.is-board-active .ls-finale-note:nth-child(2) { animation-delay: 440ms; }
+    .ls-finale-visual.is-board-active .ls-finale-note:nth-child(3) { animation-delay: 580ms; }
+    .ls-finale-visual.is-board-active .ls-finale-screen { animation-delay: 900ms; }
+    @keyframes ls-finale-transfer-down {
+      0% { opacity: 0; transform: translateY(0); }
+      20%, 80% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(20px); }
+    }
+  }
+}
+@media (max-width: 1050px) {
+  .ls-final { grid-template-columns: 1fr; }
+  .ls-finale-visual { justify-self: start; }
+}
+@media (max-width: 560px) {
+  .ls-final { gap: 38px; }
+  .ls-finale-visual { grid-template-columns: 1fr; }
+  .ls-finale-inputs { gap: 8px; }
+  .ls-finale-input .ls-setup-ask { font-size: 13px; }
+  .ls-finale-join { width: 1px; height: 24px; justify-self: center; }
+  .ls-finale-join span { top: auto; right: -3px; bottom: 0; }
+  .ls-finale-board-content { padding: 20px; }
+  .ls-finale-screen { width: min(100%, 220px); }
 }
 .ls-footer {
   display: flex;
@@ -1236,44 +1306,21 @@ html.ls-ready .ls-pills {
     grid-template-columns: 1fr;
     height: auto;
   }
-  .ls-stage {
-    order: 1;
-    height: clamp(300px, 92vw, 420px);
-    --fw: 27vw;
-    --mw: 46vw;
-  }
   .ls-spot-hero {
     order: 2;
     width: 150px;
     justify-self: end;
     margin-top: -40px;
   }
-  .ls-cur--r1 {
-    left: 2%;
-    top: 12%;
+  .ls-mark {
+    order: 1;
+    font-size: clamp(48px, 15vw, 96px);
   }
-  .ls-cur--r2 {
-    left: calc(50% + var(--mw) / 2 - 64px);
-    top: -2px;
-  }
-  .ls-cur--r3 {
-    left: 2%;
-    top: 62%;
-  }
-  .ls-cur--rest-ai {
-    left: calc(50% + var(--mw) / 2 - 30px);
-  }
-  .ls-decision {
-    width: 100%;
-  }
-  .ls-frame-name {
-    font-size: 11px;
+  .ls-mark-line--2 {
+    text-align: left;
   }
   .ls-hero-copy {
     margin-top: 8px;
-  }
-  .ls-line--2 {
-    text-align: left;
   }
   .ls-hero-foot {
     flex-direction: column;
@@ -1316,10 +1363,6 @@ html.ls-ready .ls-pills {
     border-radius: 999px;
     margin: 0;
     padding-left: 12px;
-  }
-  .ls-final-c2,
-  .ls-final-c3 {
-    display: none;
   }
 }
 @media (max-width: 560px) {
@@ -1408,6 +1451,15 @@ html.ls-ready .ls-pills {
 .ls-world.is-flying .ls-bg--flight { opacity: 1; }
 .ls-world.is-flying .ls-bg--loop { opacity: 0; }
 .ls-world.is-still video { display: none; }
+/* Fine grain over the skyline: barely visible, no colour. Makes the dark video look like film and hides banding. Text is not grained (it sits above this layer). */
+.ls-world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 /* The AI's signal line (AiThread): behind the content, in the left gutter. */
 .ls-thread { position: absolute; top: 0; left: 0; width: 100%; z-index: -1; pointer-events: none; overflow: visible; }
 .ls-thread path { fill: none; stroke: var(--ai); stroke-width: 1.5; stroke-linecap: round; opacity: 0.7; }
@@ -1425,9 +1477,3 @@ html.ls-ready .ls-pills {
 .ls-has-world .ls-h2,
 .ls-has-world .ls-h3,
 .ls-has-world .ls-body { text-shadow: 0 2px 24px var(--n0), 0 0 2px var(--n0); }
-
-/* Phones: the hero's orange "Agent" tag sits LEFT of its cursor so it never
-   runs off the right edge. */
-@media (max-width: 640px) {
-  .ls-hero .ls-cur--ai .ls-cur-tag { position: absolute; right: 100%; top: 0; margin: 14px 4px 0 0; }
-}

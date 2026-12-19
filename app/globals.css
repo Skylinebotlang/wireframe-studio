@@ -6,7 +6,7 @@
    classes. Examples:
      text-ink       → near-black text
      border-line    → hairline grey border
-     font-heading   → Bulzing (app/fonts)
+     font-heading   → Tektur (Google Fonts, loaded in app/layout.tsx)
      text-agent     → the agent's orange (never use for humans!)
    ──────────────────────────────────────────────────────────────────────────── */
 
@@ -48,7 +48,7 @@
   --color-rose: var(--rose);
 
   /* Fonts — wired to the next/font variables from app/layout.tsx */
-  --font-heading: var(--font-bulzing), sans-serif;
+  --font-heading: var(--font-tektur), sans-serif;
   --font-display: var(--font-inter-tight), sans-serif;
   --font-sans: var(--font-ibm-plex-sans), sans-serif;
   --font-mono: var(--font-ibm-plex-mono), monospace;
@@ -477,11 +477,6 @@ body {
     transform: translateY(-100%);
     opacity: 0.6;
   }
-}
-
-/* Bulzing ships one weight; stop the browser faking a bold version of it. */
-.font-heading {
-  font-synthesis: none;
 }
 
 /* Splash + landing page: even if text somehow gets selected, don't paint it. */

@@ -3,26 +3,23 @@
 //
 // Fonts (from the design direction):
 //   Inter Tight    → big landing-page headlines
-//   Bulzing        → headings / wordmark (local file in app/fonts/, freeware,
-//                    NON-COMMERCIAL licence: buy a commercial one before launch)
+//   Tektur         → app headings / wordmark (Google Fonts, SIL Open Font
+//                    License: free, also for commercial use. It replaced
+//                    Bulzing, whose licence was non-commercial.)
 //   IBM Plex Sans  → body text
 //   IBM Plex Mono  → small labels (uppercase, technical look)
 // Each is exposed as a CSS variable that globals.css maps into Tailwind.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Inter_Tight } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Inter_Tight, Tektur } from "next/font/google";
 import { Haptics } from "@/components/shared/Haptics";
 import { LinkSession } from "@/components/auth/LinkSession";
-import localFont from "next/font/local";
 import "./globals.css";
 
-const headingFont = localFont({
-  src: [
-    { path: "./fonts/Bulzing.ttf", style: "normal" },
-    { path: "./fonts/Bulzing-Italic.ttf", style: "italic" },
-  ],
-  variable: "--font-bulzing",
+const headingFont = Tektur({
+  subsets: ["latin"],
+  variable: "--font-tektur",
 });
 
 const displayFont = Inter_Tight({

@@ -35,6 +35,8 @@ export function Footer() {
       </div>
       <nav className="ls-footer-links" aria-label="Footer">
         <a href="#try">Try the demo</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
       </nav>
       <p className="ls-mono ls-footer-c">© {new Date().getFullYear()} Wireframe Studio</p>
     </footer>

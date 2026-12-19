@@ -70,6 +70,13 @@ export function AccountForm({ mode, onDone }: { mode: "signin" | "signup"; onDon
         {error}
       </p>
 
+      {signup && (
+        <p className="text-center font-mono text-[11px] leading-relaxed text-muted">
+          By creating an account you agree to the{" "}
+          <Link href="/terms" className="text-ink underline underline-offset-4">Terms</Link> and{" "}
+          <Link href="/privacy" className="text-ink underline underline-offset-4">Privacy policy</Link>.
+        </p>
+      )}
       {!signup && (
         <p className="text-center font-mono text-[11px] text-muted">
           <Link href="/forgot-password" className="underline underline-offset-4 hover:text-ink">
